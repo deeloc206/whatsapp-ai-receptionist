@@ -1,0 +1,185 @@
+{
+  "name": "WhatsApp appointment reminders",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 15
+            }
+          ]
+        }
+      },
+      "id": "3374a1d7-bb0a-4500-a807-4b8c681e15b3",
+      "name": "Every 15 minutes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CLINIC_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "bookings"
+        },
+        "options": {}
+      },
+      "id": "e537d322-3019-40a2-b9a6-3b591dd3c24c",
+      "name": "Read bookings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Sends one reminder 24 h before and one 2 h before each booking.\nconst now = Date.now(), out = [];\nfor (const it of $input.all()) {\n  const b = it.json; if (b.status !== 'booked') continue;\n  const t = new Date(b.start).getTime(); const h = (t - now) / 36e5;\n  if (h <= 24 && h > 23.75 && !b.rem24) out.push({ json: { ...b, which: 'rem24', text: `Reminder: your ${b.service} is tomorrow at ${new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}. Reply CANCEL if you can't come.` } });\n  if (h <= 2 && h > 1.75 && !b.rem2) out.push({ json: { ...b, which: 'rem2', text: `See you in 2 hours for your ${b.service}.` } });\n}\nreturn out;"
+      },
+      "id": "6f9df482-4afe-4646-a98b-651ba39b5576",
+      "name": "Pick due reminders",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WA_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $json.phone, type: 'text', text: { body: $json.text } }) }}",
+        "options": {}
+      },
+      "id": "60e5f355-22d9-42b3-b600-e91ddaad19bd",
+      "name": "Send reminder",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CLINIC_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "bookings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Pick due reminders').item.json.row_number }}",
+            "rem24": "={{ $('Pick due reminders').item.json.which==='rem24' ? 'sent' : $('Pick due reminders').item.json.rem24 }}",
+            "rem2": "={{ $('Pick due reminders').item.json.which==='rem2' ? 'sent' : $('Pick due reminders').item.json.rem2 }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ]
+        },
+        "options": {}
+      },
+      "id": "9848e935-f004-4e35-abf3-45f01b30d681",
+      "name": "Mark as sent",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        880,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Every 15 minutes": {
+      "main": [
+        [
+          {
+            "node": "Read bookings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read bookings": {
+      "main": [
+        [
+          {
+            "node": "Pick due reminders",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick due reminders": {
+      "main": [
+        [
+          {
+            "node": "Send reminder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send reminder": {
+      "main": [
+        [
+          {
+            "node": "Mark as sent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

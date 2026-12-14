@@ -1,0 +1,60 @@
+{
+  "name": "Error alert to WhatsApp",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "6feb83f8-9b1c-4a65-9143-d2c5ca2c1b8d",
+      "name": "On workflow error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WA_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $env.STAFF_PHONE, type: 'text', text: { body: 'Automation error in ' + $json.workflow.name + ': ' + ($json.execution.error?.message ?? 'unknown') + ' ' + ($json.execution.url ?? '') } }) }}",
+        "options": {}
+      },
+      "id": "85ec9130-0f9f-440d-9661-c677a09898b0",
+      "name": "Alert owner on WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        220,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On workflow error": {
+      "main": [
+        [
+          {
+            "node": "Alert owner on WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

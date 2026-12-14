@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WhatsApp AI Receptionist · live demo</title>
+<meta name="description" content="Built for clinics and salons: it replies in seconds, 24/7, in English, Russian or Romanian, books free slots in Google Calendar, sends reminders and hands the chat to staff when needed.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0c0f13);--ink:light-dark(#0f172a,#e8ecf1);--mute:light-dark(#5b6576,#98a2b3);--card:light-dark(#ffffff,#151a21);--line:light-dark(#e3e7ed,#262d37);--soft:light-dark(#f1f4f8,#1c222b);--wa:light-dark(#efeae2,#0b141a);--me:light-dark(#d9fdd3,#005c4b);--bot:light-dark(#fff,#202c33)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.top{border-bottom:1px solid var(--line);background:var(--card)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:60px;flex-wrap:wrap}
+.brand{font-weight:600;text-decoration:none;display:flex;gap:10px;align-items:center}
+.brand i{width:28px;height:28px;border-radius:8px;background:var(--acc);display:grid;place-items:center;color:#fff;font-style:normal;font-size:15px}
+.links{display:flex;gap:6px;flex-wrap:wrap}.links a{font-size:14px;text-decoration:none;color:var(--mute);padding:8px 10px;border-radius:8px}.links a:hover{background:var(--soft);color:var(--ink)}
+.links a.gh{color:var(--ink);border:1px solid var(--line)}
+.hero{padding:44px 0 18px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--acc);text-transform:uppercase;letter-spacing:.06em;margin:0 0 8px}
+.hero h1{font-size:clamp(30px,4.6vw,46px);line-height:1.08;letter-spacing:-.02em;margin:0 0 12px;max-width:22ch}
+.hero p.lede{font-size:18px;color:var(--mute);max-width:62ch;margin:0 0 18px}
+.flow{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0}
+.flow li{font-size:14px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px}
+.flow li b{color:var(--acc);margin-right:6px}
+.try{font-size:14px;color:var(--mute);margin:18px 0 10px}
+main.wrap{padding-bottom:24px}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;padding:22px 0 10px}
+.feat div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.feat b{display:block;margin-bottom:4px}
+.feat p{margin:0;color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:28px}
+footer .wrap{padding:18px 20px 36px;font-size:14px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+:root{--acc:#16a34a}
+
+*{box-sizing:border-box;min-width:0}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+a{color:inherit}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 12px;min-height:44px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+h2{font-size:26px;line-height:1.1;margin:0 0 6px;font-weight:600}
+h3{font-size:15px;margin:16px 0 6px;font-weight:600}
+h3:first-child{margin-top:0}
+.mute{color:var(--mute)}
+small{display:block;font-size:12px;color:var(--mute);margin-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{font-size:14px;border-radius:999px;padding:6px 12px}
+ul.plain{list-style:none;margin:0;padding:0;font-size:14px}ul.plain li{padding:6px 0;border-bottom:1px solid var(--line)}
+ol.steps{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+ol.steps li{font-size:13px;padding:5px 10px;border-radius:999px;background:var(--soft);border:1px solid var(--line);animation:pop .35s both}
+ol.steps li:last-child{background:var(--acc);border-color:var(--acc);color:#fff}
+@keyframes pop{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--mute)}
+/* phone */
+.phone{max-width:420px;margin:0 auto;border:10px solid #111;border-radius:34px;overflow:hidden;background:var(--wa)}
+.ph-top{background:#075e54;color:#fff;padding:12px 14px;display:flex;gap:10px;align-items:center}
+.ph-top .av{width:36px;height:36px;border-radius:50%;background:#fff;color:#075e54;display:grid;place-items:center;font-weight:600}
+.ph-top b{display:block;line-height:1.2}.ph-top span{font-size:12px;opacity:.85}
+#w-msgs{height:420px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:6px}
+.b{max-width:82%;padding:7px 10px;border-radius:10px;font-size:15px;box-shadow:0 1px 0 rgba(0,0,0,.08);overflow-wrap:anywhere}
+.b.me{align-self:flex-end;background:var(--me)}.b.bot{align-self:flex-start;background:var(--bot)}
+.b small{text-align:right;font-size:11px}.typing{font-style:italic;color:var(--mute)}
+.hint{align-self:center;font-size:12px;background:var(--bot);padding:4px 10px;border-radius:8px;color:var(--mute)}
+.ph-in{display:flex;gap:6px;padding:8px;background:var(--wa)}
+.ph-in input,.k-in input{flex:1;font:inherit;font-size:16px;border:0;border-radius:22px;padding:10px 14px;background:var(--bot);color:var(--ink);min-height:44px}
+.ph-in button{border-radius:50%;width:44px;background:#00a884;border:0;color:#fff;font-weight:600;padding:0}
+/* support site */
+.site{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.site-top{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:#13361f;color:#f1efe6;flex-wrap:wrap;gap:8px}
+.site-top b{font-size:18px}.site-top span{font-size:13px;opacity:.8}
+.site-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:0}
+@media(max-width:640px){.site-body{grid-template-columns:minmax(0,1fr)}.hero{display:none}}
+.hero{padding:18px;background:linear-gradient(160deg,#2f6b3f,#13361f);color:#f1efe6;display:flex;flex-direction:column;justify-content:flex-end;min-height:300px}
+.hero svg{width:100%;height:auto;margin-bottom:12px}
+.widget{display:flex;flex-direction:column;border-left:1px solid var(--line)}
+.w-head{padding:10px 14px;border-bottom:1px solid var(--line);font-weight:600;display:flex;gap:8px;align-items:center}
+.w-head i{width:8px;height:8px;border-radius:50%;background:#22c55e}
+#k-msgs{height:330px;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.kb{max-width:88%;padding:8px 11px;border-radius:12px;font-size:15px;overflow-wrap:anywhere}
+.kb.me{align-self:flex-end;background:#13361f;color:#f1efe6}.kb.bot{align-self:flex-start;background:var(--soft)}
+.k-in{display:flex;gap:6px;padding:8px;border-top:1px solid var(--line)}.k-in input{border:1px solid var(--line);background:var(--card)}
+#k-kb{width:100%;min-height:210px;font:13px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--soft);color:var(--ink)}
+#k-hits li{position:relative;padding:6px 8px;border:0;margin-bottom:4px;border-radius:6px;overflow:hidden;background:var(--soft)}
+#k-hits li span{position:absolute;inset:0 auto 0 0;background:light-dark(#ffd8c7,#4a2414);z-index:0}
+#k-hits li b,#k-hits li{z-index:1}#k-hits li b{position:relative;margin-right:6px}
+#k-hits li.hit{outline:2px solid var(--acc)}
+pre.code{background:#111214;color:#e9eaec;padding:12px;border-radius:8px;font-size:13px;white-space:pre-wrap}
+/* leads */
+#l-inbox{list-style:none;margin:0;padding:0}
+#l-inbox li{padding:10px 12px;border-bottom:1px solid var(--line);cursor:pointer;display:grid;gap:2px;position:relative}
+#l-inbox li.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--acc)}
+#l-inbox .ch{font-size:12px;color:var(--mute)}#l-inbox .sn{font-size:14px;color:var(--mute)}
+.tag{font-style:normal;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;justify-self:start;background:var(--soft)}
+.tag.hot{background:var(--acc);color:#fff}.tag.warm{background:#ffc8a8;color:#4a1d06}.tag.cold{background:#cfd6e0;color:#1d2733}.tag.spam{background:#3a3d42;color:#e9eaec}
+#l-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+@media(max-width:560px){#l-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#l-board section{background:var(--soft);border-radius:10px;padding:8px;min-height:120px}
+#l-board h4{margin:0 0 6px;font-size:13px}
+#l-board button{display:grid;text-align:left;width:100%;margin-bottom:6px;font-size:13px;padding:8px;gap:2px;position:relative}
+#l-board button span{color:var(--mute)}#l-board button em{position:absolute;right:8px;top:8px;font-style:normal;font-weight:600;color:var(--acc)}
+#l-detail dl{display:grid;grid-template-columns:8em minmax(0,1fr);gap:4px 10px;font-size:14px;margin:10px 0}
+#l-detail dt{color:var(--mute)}#l-detail dd{margin:0;overflow-wrap:anywhere}
+#l-detail h4{margin:0;font-size:17px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}#l-detail h5{margin:12px 0 4px;font-size:14px}
+.why{font-size:13px;color:var(--mute)}pre.draft,pre.raw{white-space:pre-wrap;font:14px/1.5 Geist,system-ui,sans-serif;background:var(--soft);padding:10px;border-radius:8px;margin:0}
+textarea#l-new{width:100%;min-height:90px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><a class="brand" href="./"><i>W</i>WhatsApp AI Receptionist</a><nav class="links" aria-label="Other demos"><a href="https://deeloc206.github.io/ai-support-chatbot/">AI Support Chatbot</a><a href="https://deeloc206.github.io/ai-lead-triage/">AI Lead Triage</a><a class="gh" href="https://github.com/deeloc206/whatsapp-ai-receptionist">View code on GitHub</a></nav></div></div>
+<div class="wrap hero"><p class="eyebrow">AI automation · WhatsApp</p><h1>An AI receptionist that answers WhatsApp and books appointments</h1><p class="lede">Built for clinics and salons: it replies in seconds, 24/7, in English, Russian or Romanian, books free slots in Google Calendar, sends reminders and hands the chat to staff when needed.</p><ol class="flow"><li><b>1</b>Patient writes on WhatsApp</li><li><b>2</b>AI answers from the clinic's settings</li><li><b>3</b>Books a free calendar slot</li><li><b>4</b>Logs it and schedules reminders</li></ol><p class="try">Try it: write as a patient on the phone, or tap a suggestion. The panel on the right shows what the automation does behind the scenes.</p></div>
+<main class="wrap">
+<section id="v-whatsapp">
+  <div class="grid">
+    <div>
+      <div class="phone">
+        <div class="ph-top"><div class="av">BD</div><div><b>Brightsmile Dental</b><span>AI assistant · replies in seconds, 24/7</span></div></div>
+        <div id="w-msgs" aria-live="polite"><div class="hint">Write as a patient, in English, Russian or Romanian</div></div>
+        <form class="ph-in" id="w-form"><input id="w-in" placeholder="Message" aria-label="Message to the clinic" autocomplete="off"><button aria-label="Send">➤</button></form>
+      </div>
+      <div class="chips" id="w-chips"><button>Hi, how much is teeth whitening?</button><button>Are you open on Saturday?</button><button>I want to book a cleaning</button><button>Хочу записаться на осмотр</button><button>Mă doare o măsea</button><button>Can I talk to a person?</button><button>cancel</button></div>
+    </div>
+    <div class="card">
+      <div class="row" style="justify-content:space-between;margin:0"><h2>Behind the scenes</h2><button id="w-reset">Start over</button></div>
+      <h3>Last run of the workflow</h3><ol class="steps" id="w-steps"></ol>
+      <h3>Enquiry log · Google Sheets</h3><div class="scroll"><table><thead><tr><th>Time</th><th>Lang</th><th>Intent</th><th>Message</th></tr></thead><tbody id="w-log"></tbody></table></div>
+      <h3>Bookings · Google Calendar</h3><ul class="plain" id="w-cal"></ul>
+      <h3>Reminders scheduled</h3><ul class="plain" id="w-rem"></ul>
+      <h3>Handed to staff</h3><ul class="plain" id="w-staff"></ul>
+    </div>
+  </div>
+  </section>
+<div class="feat"><div><b>Answers the routine questions</b><p>Prices, hours and directions come from a settings sheet the clinic edits, so the bot never makes them up.</p></div><div><b>Books and reminds</b><p>Offers real free slots, confirms the booking and reminds the patient 24 h and 2 h before.</p></div><div><b>Knows its limits</b><p>No medical advice, stays on topic, and hands the chat to a person when unsure or when asked.</p></div><div><b>Stack</b><p>n8n, official WhatsApp Cloud API, Claude or OpenAI, Google Calendar and Google Sheets.</p></div></div>
+</main>
+<footer><div class="wrap"><span>Demo project with sample data: the business, people and messages are made up. In this static demo the replies come from a built-in rules and retrieval engine, so it works without API keys; the production version runs the same flow in n8n with Claude or OpenAI.</span><span>Built by Alexandr B.</span></div></footer>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

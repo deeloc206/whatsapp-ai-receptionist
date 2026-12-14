@@ -1,0 +1,623 @@
+{
+  "name": "WhatsApp AI receptionist (clinic)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "GET",
+        "path": "whatsapp",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "1730c4c1-4d9d-473b-a33b-2f5ca175b9cf",
+      "name": "WhatsApp verify (GET)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "671fa6ef-6fb5-438a-b46f-b706014f3133"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "={{ $json.query['hub.verify_token'] === $env.WA_VERIFY_TOKEN ? $json.query['hub.challenge'] : 'forbidden' }}",
+        "options": {}
+      },
+      "id": "0d7cc266-4df9-4603-99a8-33821e781e4f",
+      "name": "Return challenge",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "whatsapp",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "09ede38c-7f9a-4aca-a534-9dcd382d1236",
+      "name": "WhatsApp message (POST)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        240
+      ],
+      "webhookId": "954b2e90-7878-419c-9067-1b466f654410"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1",
+              "name": "from",
+              "type": "string",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages?.[0]?.from }}"
+            },
+            {
+              "id": "a2",
+              "name": "text",
+              "type": "string",
+              "value": "={{ $json.body.entry[0].changes[0].value.messages?.[0]?.text?.body ?? '' }}"
+            },
+            {
+              "id": "a3",
+              "name": "name",
+              "type": "string",
+              "value": "={{ $json.body.entry[0].changes[0].value.contacts?.[0]?.profile?.name ?? '' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ca76be56-d18c-4d41-a7f3-15d5f6d0cdde",
+      "name": "Extract message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.text }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "de7640f6-44c8-45b5-9e74-4406f2393473",
+      "name": "Is a text message?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CLINIC_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "settings"
+        },
+        "options": {}
+      },
+      "id": "302d0dc6-e5fe-4901-9030-cd92604a3eb3",
+      "name": "Settings",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        660,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      },
+      "executeOnce": true
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Extract message').item.json.text }}",
+        "options": {
+          "systemMessage": "=You are the WhatsApp receptionist of {{ $('Settings').item.json.business_name }}.\nReply in the patient's language (English, Russian or Romanian), in 1-3 short sentences.\nFacts you may use (never invent others):\n- Services and prices: {{ $('Settings').item.json.services }}\n- Opening hours: {{ $('Settings').item.json.hours }}\n- Address: {{ $('Settings').item.json.address }}\nBooking: use the calendar tool to find free 30-min slots in opening hours, offer up to 3, ask for the name, then create the event and log it with the sheet tool.\nRules: never give medical advice or a diagnosis; for pain or urgent symptoms offer the earliest slot and the phone number {{ $('Settings').item.json.phone }}.\nIf you are unsure, or the patient asks for a person, answer exactly HANDOFF and nothing else.\nStay on clinic topics; politely decline anything else."
+        }
+      },
+      "id": "9d0d072b-9b4b-4754-9c32-3c3470ed3bec",
+      "name": "Receptionist agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        900,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "claude-haiku-4-5"
+        },
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "id": "ae152295-f48d-4440-843e-4302714dc898",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        780,
+        460
+      ],
+      "credentials": {
+        "anthropicApi": {
+          "id": "",
+          "name": "Anthropic"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Extract message').item.json.from }}",
+        "contextWindowLength": 12
+      },
+      "id": "138f0702-60cb-4b1b-88ea-08079b0713b7",
+      "name": "Chat memory (per phone)",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        900,
+        460
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CLINIC_CALENDAR_ID }}"
+        },
+        "returnAll": false,
+        "limit": 50,
+        "timeMin": "={{ $fromAI('from','ISO start of search window') }}",
+        "timeMax": "={{ $fromAI('to','ISO end of search window') }}",
+        "options": {}
+      },
+      "id": "954f443b-e2e3-447e-b84e-f9b14b6210a3",
+      "name": "Calendar tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1020,
+        460
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Google Calendar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CLINIC_CALENDAR_ID }}"
+        },
+        "start": "={{ $fromAI('start','ISO start time of the booking') }}",
+        "end": "={{ $fromAI('end','ISO end time of the booking') }}",
+        "additionalFields": {
+          "summary": "={{ $fromAI('summary','Service and patient name') }}",
+          "description": "=WhatsApp: {{ $('Extract message').item.json.from }}"
+        }
+      },
+      "id": "21048f08-91d8-40b7-a809-627ec1efd6a1",
+      "name": "Book slot tool",
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        1140,
+        460
+      ],
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "",
+          "name": "Google Calendar"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CLINIC_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "bookings"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "phone": "={{ $('Extract message').item.json.from }}",
+            "name": "={{ $fromAI('patient_name') }}",
+            "service": "={{ $fromAI('service') }}",
+            "start": "={{ $fromAI('start') }}",
+            "status": "booked"
+          }
+        },
+        "options": {}
+      },
+      "id": "398f9cf3-ecfa-4b56-9470-7f61933bbfb5",
+      "name": "Log booking tool",
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1260,
+        460
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.output.trim() }}",
+              "rightValue": "HANDOFF",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "bddf8541-50d8-4c28-a70a-739dd53a1a5d",
+      "name": "Needs a person?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1260,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WA_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $('Extract message').item.json.from, type: 'text', text: { body: 'Thank you! A member of our team will reply here shortly.' } }) }}",
+        "options": {}
+      },
+      "id": "47d2b029-1414-4cff-b540-7e640714d2ef",
+      "name": "Tell patient a person will reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        140
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WA_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $env.STAFF_PHONE, type: 'text', text: { body: 'Handoff: ' + $('Extract message').item.json.name + ' (+' + $('Extract message').item.json.from + '): ' + $('Extract message').item.json.text } }) }}",
+        "options": {}
+      },
+      "id": "9677e919-6da0-4f06-b4a2-55eaacb381b4",
+      "name": "Alert staff on WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1720,
+        140
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://graph.facebook.com/v21.0/{{ $env.WA_PHONE_NUMBER_ID }}/messages",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ messaging_product: 'whatsapp', to: $('Extract message').item.json.from, type: 'text', text: { body: $('Receptionist agent').item.json.output } }) }}",
+        "options": {}
+      },
+      "id": "7999d7e0-7718-4e79-bb57-b3ebc56d3c80",
+      "name": "Send AI reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        340
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "",
+          "name": "WhatsApp Cloud API token (Bearer)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $env.CLINIC_SHEET_ID }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "enquiries"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "time": "={{ $now.toISO() }}",
+            "phone": "={{ $('Extract message').item.json.from }}",
+            "message": "={{ $('Extract message').item.json.text }}",
+            "reply": "={{ $('Receptionist agent').item.json.output }}"
+          }
+        },
+        "options": {}
+      },
+      "id": "3748e00b-2c78-47c9-929d-d6e53c6f4953",
+      "name": "Log enquiry",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1720,
+        340
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WhatsApp verify (GET)": {
+      "main": [
+        [
+          {
+            "node": "Return challenge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "WhatsApp message (POST)": {
+      "main": [
+        [
+          {
+            "node": "Extract message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract message": {
+      "main": [
+        [
+          {
+            "node": "Is a text message?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is a text message?": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Receptionist agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Receptionist agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Chat memory (per phone)": {
+      "ai_memory": [
+        [
+          {
+            "node": "Receptionist agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calendar tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Receptionist agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Book slot tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Receptionist agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log booking tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "Receptionist agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Receptionist agent": {
+      "main": [
+        [
+          {
+            "node": "Needs a person?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs a person?": {
+      "main": [
+        [
+          {
+            "node": "Tell patient a person will reply",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send AI reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tell patient a person will reply": {
+      "main": [
+        [
+          {
+            "node": "Alert staff on WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send AI reply": {
+      "main": [
+        [
+          {
+            "node": "Log enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}
