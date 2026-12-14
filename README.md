@@ -2,7 +2,7 @@
 
 An AI assistant that answers a clinic's WhatsApp, books appointments in Google Calendar, sends reminders and hands the chat to staff when needed.
 
-**Live demo:** https://deeloc206.github.io/whatsapp-ai-receptionist/ (write as a patient in English, Russian or Romanian)
+**Live demo:** https://deeloc206.github.io/whatsapp-ai-receptionist/ (press **▶ Play the demo** for a 30-second walkthrough, then try it yourself)
 
 > Demo project with sample data (a fictional dental clinic). The live demo uses a built-in rules engine so it works without API keys; the production version is the n8n workflow in `n8n/` with Claude or OpenAI.
 
@@ -39,7 +39,7 @@ n8n · WhatsApp Cloud API (official) · Claude or OpenAI · Google Calendar · G
 ## Repository
 | Path | What |
 |---|---|
-| `index.html`, `app.js`, `engine.js` | Live demo page (static, GitHub Pages) |
+| `index.html`, `app.js`, `engine.js`, `guide.js`, `guide.css` | Live demo page with the guided walkthrough (static, GitHub Pages) |
 | `n8n/whatsapp-receptionist.json` | Main workflow: webhook, AI agent, calendar and sheet tools, handoff |
 | `n8n/reminders.json` | Reminder workflow |
 | `n8n/error-alert.json` | Error alert to WhatsApp |
